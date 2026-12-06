@@ -1,25 +1,24 @@
+
 project:
   type: website
   output-dir: docs
 
 website:
-  title: "El"
+  title: "El Hadji"
   navbar:
     left:
       - href: index.qmd
         text: About
-      - text: Data Viz
-        menu:
-          - href: water.qmd
-            text: Water access points
-          - href: food.qmd
-            text: Food and CO2 emissions
-          - href: netflix.qmd
-            text: Netflix titles
-          - href: simulation.qmd
-            text: "Traffic Light Simulation"
+      - href: water.qmd
+        text: Water Access Points
+      - href: food.qmd
+        text: Food and CO2 Emissions
+      - href: netflix.qmd
+        text: Netflix Titles
+      - href: simulation.qmd
+        text: Traffic Light Simulation
       - href: Project4.qmd
-        text: "Project 4: Amazon Hiring Algorithm"
+        text: Amazon Hiring Algorithm
     right:
       - icon: github
         href: https://github.com/edieye-stack/edieye-stack.github.io-personal-website
