@@ -17,7 +17,9 @@ website:
           - href: netflix.qmd
             text: Netflix titles
           - href: simulation.qmd
-            text: "Project 3: Traffic Light Simulation"
+            text: "Traffic Light Simulation"
+      - href: Project4.qmd
+        text: "Project 4: Amazon Hiring Algorithm"
     right:
       - icon: github
         href: https://github.com/edieye-stack/edieye-stack.github.io-personal-website
