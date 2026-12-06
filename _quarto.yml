@@ -1,4 +1,3 @@
-
 project:
   type: website
   output-dir: docs
@@ -19,6 +18,8 @@ website:
         text: Traffic Light Simulation
       - href: Project4.qmd
         text: Amazon Hiring Algorithm
+      - href: project5.qmd
+        text: Traffic Stops
     right:
       - icon: github
         href: https://github.com/edieye-stack/edieye-stack.github.io-personal-website
