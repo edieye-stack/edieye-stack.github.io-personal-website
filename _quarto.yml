@@ -13,11 +13,11 @@ website:
       - href: food.qmd
         text: Food and CO2 Emissions
       - href: netflix.qmd
-        text: Netflix Titles
+        text: Waiting for Netflix
       - href: simulation.qmd
-        text: Traffic Light Simulation
+        text: Texting Simulation
       - href: Project4.qmd
-        text: Amazon Hiring Algorithm
+        text: Airline Customer Service
       - href: project5.qmd
         text: Traffic Stops
     right:
