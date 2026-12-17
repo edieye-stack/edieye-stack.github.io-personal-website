@@ -11,7 +11,7 @@ format:
 
 ## Introduction
 
-In this project I use SQL to look at police traffic stops in three California cities: San Diego, San Francisco, and Oakland. The data come from the Stanford Open Policing Project, which collected stop records from police departments and state patrols across the United States. I want to answer two questions. First, how did the number of vehicle stops change over time in each city? Second, once a driver is stopped, how likely are they to be searched, and does that likelihood differ by the driver's race in the same way across all three cities?
+In this project I use SQL to look at police traffic stops in three California cities: San Diego, San Francisco, and Oakland. The data come from the Stanford Open Policing Project. I ask two questions: how did the number of car stops change over the years, and once a driver is stopped, how often are they searched, depending on their race?
 
 ```{r}
 library(tidyverse)
@@ -29,15 +29,13 @@ con_traffic <- DBI::dbConnect(
 
 ## Question 1: How did traffic stops change over time?
 
-Each city's data covers a different set of years, and some years are only partly covered (for example, the San Diego data stops early in 2017). If I counted total stops per year, a partial year would look like a big drop. To avoid that, I divide the number of stops in each year by the number of distinct days that appear in the data for that year. This gives the average number of vehicle stops per day. I use `UNION ALL` to stack the results from the three tables, since all three have the same `date` and `type` columns.
+Some years only have part of the data (for example, San Diego's data stops early in 2017), so counting total stops per year would make those years look like big drops. Instead, I divide the number of stops in each year by the number of different days in the data for that year. That gives the average number of car stops per day. `UNION ALL` stacks the results for the three cities into one table.
 
 ```{sql}
 --| connection: con_traffic
 --| output.var: "stops_year"
 SELECT 'San Diego' AS city,
        YEAR(date) AS year,
-       COUNT(*) AS n_stops,
-       COUNT(DISTINCT date) AS n_days,
        COUNT(*) / COUNT(DISTINCT date) AS stops_per_day
 FROM ca_san_diego_2020_04_01
 WHERE type = 'vehicular' AND date IS NOT NULL
@@ -45,8 +43,6 @@ GROUP BY year
 UNION ALL
 SELECT 'San Francisco' AS city,
        YEAR(date) AS year,
-       COUNT(*) AS n_stops,
-       COUNT(DISTINCT date) AS n_days,
        COUNT(*) / COUNT(DISTINCT date) AS stops_per_day
 FROM ca_san_francisco_2020_04_01
 WHERE type = 'vehicular' AND date IS NOT NULL
@@ -54,8 +50,6 @@ GROUP BY year
 UNION ALL
 SELECT 'Oakland' AS city,
        YEAR(date) AS year,
-       COUNT(*) AS n_stops,
-       COUNT(DISTINCT date) AS n_days,
        COUNT(*) / COUNT(DISTINCT date) AS stops_per_day
 FROM ca_oakland_2020_04_01
 WHERE type = 'vehicular' AND date IS NOT NULL
@@ -64,14 +58,11 @@ ORDER BY city, year
 ```
 
 ```{r}
-stops_year |>
-  ggplot(aes(x = year, y = stops_per_day, color = city)) +
-  geom_line(linewidth = 1) +
-  geom_point(size = 2) +
-  scale_x_continuous(breaks = 2007:2017) +
+ggplot(stops_year, aes(x = year, y = stops_per_day, color = city)) +
+  geom_line() +
+  geom_point() +
   labs(
     title = "Average Daily Vehicle Stops by Year",
-    subtitle = "San Diego, San Francisco, and Oakland police departments",
     x = "Year",
     y = "Average vehicle stops per day",
     color = "City"
@@ -79,11 +70,11 @@ stops_year |>
   theme_minimal()
 ```
 
-This plot shows the average number of vehicle stops per day in each year of data. San Francisco has the longest record, from 2007 to 2016, and its daily stops fell from roughly 300 a day in 2008 to around 200 a day by 2013. San Diego made the most stops per day of the three cities, but its daily stops also went down each year from 2014 to 2016. Oakland is much smaller and made far fewer stops per day, but unlike the other two cities its stops rose over its time period. So the overall trend was not the same everywhere: two cities stopped fewer drivers over time, while one stopped more.
+This plot shows the average number of car stops per day in each year. San Francisco's stops went down from about 300 a day in 2008 to about 200 a day by 2013. San Diego made the most stops per day, but its stops also went down from 2014 to 2016. Oakland made far fewer stops, but its number went up over time. So the trend was not the same in every city.
 
 ## Question 2: Who gets searched after a stop?
 
-Next I look at how often a stop leads to a search. The `search_conducted` column is 1 if the officer searched the driver or vehicle and 0 if not, so taking the average (`AVG`) gives the share of stops that ended in a search. I group by the driver's race and keep the four largest groups that appear in all three datasets.
+Next I look at how often a stop ends in a search. The `search_conducted` column is 1 if the officer did a search and 0 if not, so its average (`AVG`) is the share of stops with a search. I multiply by 100 and use `ROUND` to make it a percent. I only keep the four biggest racial groups that appear in all three cities.
 
 ```{sql}
 --| connection: con_traffic
@@ -91,7 +82,7 @@ Next I look at how often a stop leads to a search. The `search_conducted` column
 SELECT 'San Diego' AS city,
        subject_race,
        COUNT(*) AS n_stops,
-       AVG(search_conducted) AS search_rate
+       ROUND(100 * AVG(search_conducted), 1) AS search_percent
 FROM ca_san_diego_2020_04_01
 WHERE type = 'vehicular'
   AND search_conducted IS NOT NULL
@@ -101,7 +92,7 @@ UNION ALL
 SELECT 'San Francisco' AS city,
        subject_race,
        COUNT(*) AS n_stops,
-       AVG(search_conducted) AS search_rate
+       ROUND(100 * AVG(search_conducted), 1) AS search_percent
 FROM ca_san_francisco_2020_04_01
 WHERE type = 'vehicular'
   AND search_conducted IS NOT NULL
@@ -111,27 +102,20 @@ UNION ALL
 SELECT 'Oakland' AS city,
        subject_race,
        COUNT(*) AS n_stops,
-       AVG(search_conducted) AS search_rate
+       ROUND(100 * AVG(search_conducted), 1) AS search_percent
 FROM ca_oakland_2020_04_01
 WHERE type = 'vehicular'
   AND search_conducted IS NOT NULL
   AND subject_race IN ('asian/pacific islander', 'black', 'hispanic', 'white')
 GROUP BY subject_race
-ORDER BY city, search_rate DESC
+ORDER BY city, search_percent DESC
 ```
 
 ```{r}
-search_race |>
-  mutate(
-    subject_race = str_to_title(subject_race),
-    subject_race = fct_reorder(subject_race, search_rate, .desc = TRUE)
-  ) |>
-  ggplot(aes(x = subject_race, y = search_rate, fill = city)) +
+ggplot(search_race, aes(x = subject_race, y = search_percent, fill = city)) +
   geom_col(position = "dodge") +
-  scale_y_continuous(labels = scales::percent) +
   labs(
     title = "Share of Vehicle Stops That Led to a Search, by Driver Race",
-    subtitle = "San Diego, San Francisco, and Oakland police departments",
     x = "Driver race",
     y = "Percent of stops with a search",
     fill = "City"
@@ -139,22 +123,17 @@ search_race |>
   theme_minimal()
 ```
 
-This plot shows the percent of vehicle stops that ended in a search for each racial group in each city. The same pattern shows up in all three cities: Black drivers were searched most often, Hispanic drivers second, and white and Asian/Pacific Islander drivers least often. In Oakland, about 29% of stops of Black drivers led to a search, compared with about 8% for white drivers. In San Francisco the numbers were about 16% versus 3%, and in San Diego about 9% versus 3%. Oakland searched drivers at a much higher rate overall than the other two cities, but in every city Black drivers were searched roughly three to five times as often as white drivers.
+This plot shows the percent of car stops that ended in a search, by race and city. The pattern is the same in all three cities: Black drivers were searched the most, then Hispanic drivers, then white and Asian/Pacific Islander drivers. In Oakland, about 29% of stops of Black drivers ended in a search, compared with about 8% for white drivers. In San Francisco it was about 16% vs 3%, and in San Diego about 9% vs 3%. In every city, Black drivers were searched about three to five times as often as white drivers.
 
 ```{r}
-search_race |>
-  mutate(
-    subject_race = str_to_title(subject_race),
-    search_rate = scales::percent(search_rate, accuracy = 0.1),
-        n_stops = scales::comma(as.numeric(n_stops))
-  ) |>
-  knitr::kable(
-    col.names = c("City", "Driver race", "Number of stops", "Search rate"),
-    caption = "Vehicle stops and search rates by city and driver race"
-  )
+knitr::kable(
+  search_race,
+  col.names = c("City", "Driver race", "Number of stops", "Search rate (%)"),
+  caption = "Vehicle stops and search rates by city and driver race"
+)
 ```
 
-The table gives the exact numbers behind the bar chart, including how many stops each rate is based on. Every rate comes from thousands of stops, so these differences are not the result of small sample sizes.
+The table shows the exact numbers behind the bar chart. Every percent is based on thousands of stops, so the differences are not just random.
 
 ```{r}
 DBI::dbDisconnect(con_traffic)
@@ -162,7 +141,7 @@ DBI::dbDisconnect(con_traffic)
 
 ## Conclusion
 
-I used SQL to query three tables from the Stanford Open Policing Project (San Diego, San Francisco, and Oakland), filtering to vehicle stops and using `UNION ALL` to combine the cities into one result. To compare years fairly, I measured stops per day instead of stops per year, and to compare searches I used the average of `search_conducted` as a search rate. Over time, San Francisco and San Diego made fewer stops per day, while Oakland made more. The search results were more consistent: in all three cities, Black and Hispanic drivers were searched at higher rates than white and Asian/Pacific Islander drivers. A higher search rate alone does not prove that officers are biased, since it does not account for differences in why people were stopped, but it matches the larger national findings of Pierson et al. (2020) and is worth looking into further, for example by comparing how often searches of each group actually found contraband.
+I used SQL to pull data from three tables in the Stanford Open Policing Project, kept only car stops, and used `UNION ALL` to put the three cities together. I measured stops per day so that years with missing data would not look like drops, and I used the average of `search_conducted` to get search rates. San Francisco and San Diego made fewer stops over time, while Oakland made more. In all three cities, Black and Hispanic drivers were searched more often than white and Asian/Pacific Islander drivers. This alone does not prove officers are biased, since it doesn't consider why each person was stopped, but it matches what Pierson et al. (2020) found across the whole country.
 
 ## Data Source
 

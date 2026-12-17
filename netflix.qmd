@@ -1,5 +1,5 @@
 ---
-title: "What's on Netflix? A text analysis"
+title: "Coming Soon to Netflix: How Long Do We Wait?"
 execute:
   echo: true
   warning: false
@@ -12,147 +12,126 @@ format:
 ## The data
 
 This dataset lists 7,787 movies and TV shows that were on Netflix as of
-early 2021. Each row is one title, with its type (movie or TV show),
-director, cast, country, the date Netflix added it, its rating, its
-length, the genres it is listed under, and a one-sentence description.
-Almost every useful column is text. A movie's length is stored as a
-string like "93 min", and a TV show's as "4 Seasons", so I use string
-functions and regular expressions to turn that text into something I can
-count and plot.
+early 2021. Each row is one title, with its type (movie or TV show), the
+year it was released, the date Netflix added it, and the genres it is
+listed under. I want to know how long we wait between a title coming out
+and it showing up on Netflix. The date Netflix added a title is stored as
+text, like "September 25, 2021", so I use string functions and regular
+expressions to pull out the year.
 
-I look at three questions: how long movies run in different genres, what
-the descriptions talk about, and how many seasons TV shows last.
+I look at three questions: which movie genres make us wait the longest,
+whether new titles show up on Netflix faster over time, and how long the
+classics took to arrive.
 
 ```{r}
 library(tidyverse)
 
-netflix <- read_csv(
-  "https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2021/2021-04-20/netflix_titles.csv"
-)
-```
+netflix <- read_csv("https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2021/2021-04-20/netflix_titles.csv")
 
-## How long are movies in each genre?
-
-The `duration` column is text, so I pulled out the number with the
-regular expression `^\d+(?= min)`. The `(?= min)` part is a
-**lookahead**: it matches the digits only when " min" comes right after
-them, without keeping " min" in the result. Each title can be listed
-under several genres separated by commas, so I used the regular
-expression `^[^,]+` to keep only the first genre listed.
-
-```{r}
-movies <- netflix |>
-  filter(type == "Movie") |>
+netflix <- netflix |>
   mutate(
-    minutes = as.numeric(str_extract(duration, "^\\d+(?= min)")),
+    date_added = str_trim(date_added),
+    year_added = as.numeric(str_extract(date_added, "(?<=, )\\d{4}")),
+    wait_years = year_added - release_year,
     main_genre = str_extract(listed_in, "^[^,]+")
   ) |>
-  filter(!is.na(minutes))
-
-top_genres <- movies |>
-  count(main_genre, sort = TRUE) |>
-  slice_head(n = 7) |>
-  pull(main_genre)
-
-movies |>
-  filter(main_genre %in% top_genres) |>
-  mutate(main_genre = fct_reorder(main_genre, minutes, .fun = median)) |>
-  ggplot(aes(x = minutes, y = main_genre)) +
-  geom_boxplot(fill = "#E8D7B0", outlier.alpha = 0.3) +
-  labs(
-    x = "Movie length (minutes)",
-    y = "First genre listed",
-    title = "Dramas and action movies run longest; stand-up specials are shortest",
-    subtitle = "Netflix movies in the seven most common genres"
-  ) +
-  theme_minimal()
+  filter(wait_years >= 0)
 ```
 
-Each box shows the middle half of movies in a genre, and the line inside
-it is the median. Stand-up comedy specials are by far the shortest, with
-a median of 65 minutes. Children's movies and documentaries come next at
-about 86-87 minutes. Dramas and action and adventure movies have the
-longest median, at 108 minutes. Every genre has long tails, with some
-movies well over two hours.
+First I use `str_trim()` to remove any extra spaces around the date.
+Then I pull out the year with the regular expression `(?<=, )\d{4}`.
+The `(?<=, )` part is a **lookbehind**: it matches four digits only
+when a comma and a space come right before them, without keeping the
+comma and space. The wait is the year Netflix added the title minus the
+year it came out. Each title can be listed under several genres
+separated by commas, so I use the regular expression `^[^,]+` to keep
+only the first genre listed. I also removed 12 titles that Netflix added
+before their official release year, since a negative wait doesn't make
+sense.
 
-## What do the descriptions talk about?
-
-Next I searched each description for five common themes. I made the
-text lowercase with `str_to_lower()` and used `str_detect()` with a
-regular expression for each theme. `\b` marks a word boundary, so
-`\bfamil(y|ies)\b` matches "family" and "families" but not "familiar",
-and `\b(murder\w*|kill\w*)\b` catches "murder", "murderer", "killer",
-and "killing."
+## Which movie genres make us wait the longest?
 
 ```{r}
-theme_patterns <- c(
-  "Love"           = "\\blove\\b",
-  "Murder/killing" = "\\b(murder\\w*|kill\\w*)\\b",
-  "Family"         = "\\bfamil(y|ies)\\b",
-  "Friendship"     = "\\bfriends?(hip)?\\b",
-  "Secrets"        = "\\bsecrets?\\b"
-)
+genre_wait <- netflix |>
+  filter(type == "Movie") |>
+  group_by(main_genre) |>
+  summarize(
+    median_wait = median(wait_years),
+    number_of_movies = n()
+  ) |>
+  filter(number_of_movies >= 200)
 
-themes <- netflix |>
-  mutate(description = str_to_lower(description)) |>
-  select(type, description) |>
-  cross_join(tibble(theme = names(theme_patterns),
-                    pattern = theme_patterns)) |>
-  mutate(mentions = str_detect(description, pattern)) |>
-  group_by(type, theme) |>
-  summarize(share = mean(mentions), .groups = "drop") |>
-  mutate(theme = fct_reorder(theme, share))
-
-ggplot(themes, aes(x = share, y = theme, fill = type)) +
-  geom_col(position = "dodge") +
-  scale_x_continuous(labels = scales::percent) +
-  scale_fill_manual(values = c("Movie" = "#1F4E4A", "TV Show" = "#C98A1B")) +
+ggplot(genre_wait, aes(x = median_wait,
+                       y = fct_reorder(main_genre, median_wait))) +
+  geom_col(fill = "darkred") +
   labs(
-    x = "Share of descriptions mentioning the theme",
-    y = "Theme",
-    fill = "Type of title",
-    title = "TV show descriptions lean toward friends and family",
-    subtitle = "Share of Netflix descriptions matching each theme"
+    x = "Median wait (years from release to Netflix)",
+    y = "First genre listed",
+    title = "Action movies make us wait the longest"
   ) +
   theme_minimal()
 ```
 
-Family and friendship are the most common of these themes, each showing
-up in roughly 7-9% of descriptions. TV shows mention friendship (9.4%)
-and family (8.8%) more often than movies do (7.2% and 7.5%), which makes
-sense for series built around a recurring group of characters. Murder
-and killing show up about equally in both, around 5.5-5.7%, and secrets
-are the least common theme.
+This chart shows the median number of years between a movie's release
+and the year Netflix added it, for genres with at least 200 movies.
+Action and adventure movies take the longest, with a median wait of 4
+years. Dramas and comedies come next at 2 years. Stand-up comedy
+specials have a median wait of 0 years, which means most of them show up
+on Netflix the same year they come out, probably because many are made
+for Netflix.
 
-## How many seasons do TV shows last?
+## Do new titles show up faster over time?
 
-For TV shows, the `duration` column says something like "1 Season" or
-"3 Seasons." The regular expression `^\d+(?= Seasons?)` uses another
-lookahead to grab just the number, and the `s?` makes the final "s"
-optional so it matches both "Season" and "Seasons." Then
-`fct_lump_n()` groups every show with more than four seasons into an
-"Other" category, which I relabel as "5 or more."
+```{r}
+same_year <- netflix |>
+  filter(year_added >= 2015, year_added <= 2020) |>
+  group_by(year_added, type) |>
+  summarize(share_same_year = mean(wait_years == 0))
+
+ggplot(same_year, aes(x = year_added, y = share_same_year, color = type)) +
+  geom_line() +
+  geom_point() +
+  labs(
+    x = "Year added to Netflix",
+    y = "Share added the same year they came out",
+    color = "Type of title",
+    title = "TV shows arrive fresh, movies don't"
+  ) +
+  theme_minimal()
+```
+
+This plot shows, for each year from 2015 to 2020, the share of titles
+that Netflix added in the same year they were released. I left out
+earlier years because they have very few titles, and 2021 because the
+data stops early that year. The two lines go in opposite directions. In
+2015, about 76% of the movies Netflix added were brand new, but by 2020
+only about 31% were. For TV shows, the share went up from about 43% to
+about 65%. So over time, Netflix TV shows came out with less waiting,
+while more of the movies it added were older films.
+
+## How long did the classics take?
 
 ```{r}
 netflix |>
-  filter(type == "TV Show") |>
-  mutate(
-    seasons = str_extract(duration, "^\\d+(?= Seasons?)"),
-    seasons = fct_lump_n(fct_infreq(seasons), n = 4,
-                         other_level = "5 or more")
+  mutate(is_classic = str_detect(listed_in, "\\bClassic\\b")) |>
+  group_by(is_classic) |>
+  summarize(
+    titles = n(),
+    median_wait = median(wait_years)
   ) |>
-  count(seasons) |>
-  mutate(percent = scales::percent(n / sum(n), accuracy = 1)) |>
-  rename(`Seasons on Netflix` = seasons, `TV shows` = n,
-         `Percent` = percent) |>
-  knitr::kable(caption = "Number of seasons for Netflix TV shows")
+  knitr::kable(
+    col.names = c("Listed as a classic?", "Number of titles", "Median wait (years)"),
+    caption = "Wait times for classic titles compared to everything else"
+  )
 ```
 
-Two out of three TV shows on Netflix (67%) have only one season. Only
-about 16% have two, and the share keeps dropping after that. One reason
-is that Netflix often cancels shows after a single season, and another
-is that many international series and limited series are written to be
-one season long.
+Here I used `str_detect()` with the regular expression `\bClassic\b`
+to find titles listed under a "Classic" genre, like "Classic Movies."
+The `\b` marks a word boundary, so it matches the whole word "Classic."
+Only 128 titles are classics, but they waited a median of 42.5 years to
+get on Netflix, compared to just 1 year for everything else. The longest
+wait in the whole dataset was 75 years: *The Battle of Midway*, a 1942
+World War II documentary that Netflix added in 2017.
 
 ## Source
 

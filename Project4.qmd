@@ -1,44 +1,127 @@
 ---
-title: "Amazon's AI Hiring Algorithm: Bias, Gender, and Power"
-subtitle: "Project 4: Ethics and Data Science"
+title: "Left on Read: Racial Bias in Airline Customer Service on Twitter"
 author: "El Hadji Dieye"
-format: html
+format:
+  html:
+    toc: true
 ---
 
-## Introduction
+## The scenario
 
-Amazon's use of artificial intelligence in recruitment illustrates how data science can reproduce discrimination rather than eliminate it. In 2014, the company began developing an experimental machine-learning system designed to evaluate job applicants' résumés and identify promising candidates for technical positions. The goal was to make recruitment faster and more efficient by allowing an algorithm to identify qualified applicants. However, testing revealed a serious ethical problem: the system learned patterns that disadvantaged women. Although recruiters reviewed its recommendations, Amazon ultimately abandoned the experimental tool rather than deploying it as an operational hiring system. This case raises important questions about how historical data can reproduce inequality, who is responsible when algorithms discriminate, and whether efficiency should take priority over fairness.
-## Background: Amazon's AI Hiring Algorithm
+When a flight gets delayed or a bag goes missing, a lot of people do not
+call the airline. They complain on Twitter (now X) by tagging the
+airline's account, and a customer service agent replies, usually by
+asking the customer to send a direct message. This is fast and public,
+and many companies now use social media as one of their main customer
+service channels.
 
-According to Jeffrey Dastin's 2018 Reuters investigation, Amazon trained its recruiting algorithm using résumés submitted to the company over approximately ten years. Because the technology industry was historically dominated by men, most of the résumés in the training dataset came from male applicants. The machine-learning system identified patterns in these résumés and used them to determine which candidates appeared most qualified. As a result, the algorithm learned to associate male-dominated patterns with successful applicants. It reportedly penalized résumés containing the word "women's," including references to women's organizations, and downgraded graduates of two women's colleges. Amazon attempted to modify the system, but could not guarantee that other forms of discrimination would not emerge. The company eventually abandoned the project (Dastin, 2018).
+A group of researchers, Priyanga Gunarathne, Huaxia Rui, and Abraham
+Seidmann, wanted to know whether every customer gets the same treatment
+in this setting. They collected more than 57,000 complaints that
+customers tweeted at seven major U.S. airlines between September 2014
+and May 2015 (Boston University Hariri Institute, 2021). For each
+complaint, they recorded whether the airline replied.
 
-Osoba et al. (2019), in their RAND Corporation report *Algorithmic Equity: A Framework for Social Applications*, provide a broader explanation of this problem. They explain that recruitment algorithms can reinforce existing inequalities when they rely on historical hiring data that does not adequately represent the broader population. When past hiring decisions are used as the standard for identifying future employees, existing patterns of exclusion can become embedded in automated systems. Amazon's experience demonstrates how an algorithm can reproduce human inequalities even when discrimination is not explicitly programmed into it.
+## The data science part
 
-## Ethical Issues
+The tweets do not say what race the customer is, so the researchers used
+a facial recognition AI model on each customer's Twitter profile picture
+to estimate their race (Boston University Hariri Institute, 2021). Then
+they compared how often the airlines answered complaints from customers
+of different races, while comparing customers who were otherwise similar.
 
-### Representation and Historical Bias
+The result: Black customers were about 12% less likely than similar
+white customers to get a reply from the airline (Boston University
+Hariri Institute, 2021). In raw numbers, agents answered about 49.5% of
+complaints from white customers and 50.07% from Asian customers, but
+only 44.78% from Black customers (Rui, 2024). There was no significant
+difference for Asian or Hispanic customers compared to white customers
+(Rui, 2024).
 
-One major ethical issue in Amazon's hiring algorithm was the lack of representation in its training data. Because most of the historical résumés came from men, women were underrepresented in the information used to teach the algorithm what a successful candidate looked like. This created a cycle in which the system treated past hiring patterns as evidence of future potential. Rather than evaluating applicants based on their individual qualifications, the algorithm learned associations that disadvantaged women. Osoba et al. (2019) explain that historical bias occurs when algorithms reproduce inequalities already present in the data used to train them. This demonstrates why representative datasets are essential: when certain groups are excluded from the data, they can also become excluded from the opportunities created by the technology.
+To check that race was really the reason, the researchers ran a test on
+customers whose profile pictures did not show their race. For those
+customers, the gap disappeared (Boston University Hariri Institute,
+2021). This suggests that the agents were reacting, probably without
+realizing it, to the face in the profile picture. Rui (2024) describes
+this as implicit bias rather than explicit, on-purpose discrimination.
 
-### Transparency and Accountability
+## The ethical dilemma
 
-Another ethical concern is the lack of transparency and accountability surrounding automated hiring systems. Applicants generally cannot see how an algorithm evaluates their qualifications, what information influences its recommendations, or why they may be ranked lower than other candidates. Osoba et al. (2019) identify an accountability gap in recruitment algorithms, explaining that discrimination can occur without clear responsibility being assigned to either the employer or the technology provider. This raises an important question: if an algorithm disadvantages a qualified applicant, who should be held responsible? In Amazon's case, the company eventually abandoned the system because it could not guarantee that removing specific gender-related terms would eliminate other forms of discrimination. This suggests that companies cannot simply correct individual examples of bias and assume their systems are fair. They must continuously evaluate how their algorithms operate and remain accountable for their consequences.
+The dilemma has two sides. The first is the airlines: their agents gave
+worse service to Black customers, which is unfair even if nobody meant to
+do it. The second is the study itself: to find the bias, the researchers
+had to use facial recognition to guess the race of thousands of people
+from their profile pictures, without asking them. Using AI to label
+people by race is risky, and the customers never agreed to be part of a
+study. So the question is whether it is acceptable to use a tool like
+this to uncover discrimination, and what companies should do once they
+know it is happening.
 
-### Data Collection and Consent
+## Data Feminism and Data Values questions
 
-The collection and use of personal information in automated recruitment also raises ethical concerns. Résumés contain personal information about applicants' education, professional experiences, skills, and organizational affiliations. When this information is collected and used to train machine-learning systems, applicants may have limited knowledge of how their information contributes to future hiring decisions. In Amazon's case, historical résumés became training material for a system designed to evaluate future candidates. Although using existing applicant information can help companies identify patterns and improve recruitment efficiency, it also raises questions about informed consent, privacy, and the appropriate use of personal data. Applicants should have a reasonable understanding of how their information is being used, particularly when automated systems can influence access to employment opportunities. This is an ethical concern about the relationship between individuals and organizations that collect and control their information.
+**Who benefits from the data, and who is neglected or harmed?**
+The customers who got replies benefited, because their problems were
+more likely to be fixed. Black customers were the ones neglected. They
+were more likely to be left waiting with no answer for a delayed flight
+or a lost bag, even though they had the same kind of problem as everyone
+else. The airlines also benefit from the public image of being
+responsive on social media, while the customers who were ignored are
+mostly invisible in that picture.
 
-### Power, Profit, and Responsibility
+**Recognize and reduce bias in ourselves and our data (Data Values
+principle 7).**
+This case shows how bias can show up even when no one plans it. No
+airline had a rule saying to ignore Black customers. Each agent just
+made quick decisions about which tweets to answer, and those small
+choices added up to a clear pattern across 57,000 complaints. The
+researchers' recommendation follows this principle directly: hide
+customer profile pictures from the agents, so the face can't influence
+who gets helped (Rui, 2024).
 
-Amazon's experiment also demonstrates how technological power is concentrated within large corporations. Companies developing automated recruitment systems have significant control over how applicants are evaluated and which qualifications are considered valuable. While employers may benefit from faster recruitment and reduced administrative work, applicants have considerably less power to challenge the systems evaluating them. Osoba et al. (2019) explain that recruitment algorithms can create inequalities through limited representation, biased training data, and gaps in accountability. In this situation, the potential benefits of automation are not necessarily distributed equally. Employers gain tools that can make recruitment more efficient, while applicants may face additional barriers if the technology reproduces existing discrimination. This raises a broader ethical question about whether private companies should have such significant influence over access to employment without sufficient transparency, independent oversight, and protections for affected individuals.
+**Protect the privacy and security of people represented in the data
+(Data Values principle 11).**
+The tweets were public, but the customers did not agree to have their
+faces analyzed by an AI model that guesses their race. Facial
+recognition is also known to be less accurate for some groups, so some
+customers may have been labeled wrong. The researchers used this tool
+for a good reason, to uncover discrimination, but it is still sensitive
+information, and it should be handled carefully and not shared at the
+level of individual people.
 
-## Conclusion
+**Think carefully about the ethical implications of data choices and
+their impacts on people and society (Data Values principle 9).**
+The researchers made a deliberate choice to use a risky tool in order to
+measure a harm that would otherwise stay hidden. Without the race
+labels, no one could prove the gap existed. Boston University's
+write-up notes that regulators could use the same method to measure
+discrimination on social media and enforce better practices (Boston
+University Hariri Institute, 2021). This shows that the same technology
+can be used to harm people or to protect them, depending on who uses it
+and why.
 
-Amazon's experimental hiring algorithm demonstrates that artificial intelligence is not automatically objective or fair. Although the technology was developed to improve recruitment efficiency, its reliance on historically male-dominated data created a system that disadvantaged women. This case shows how existing social inequalities can become embedded in technological systems and reproduced through automated decision-making. The primary beneficiaries of recruitment automation are often the organizations that gain efficiency and control over hiring processes, while applicants may bear the consequences of biased evaluations. Ultimately, responsibility for ethical artificial intelligence cannot be placed entirely on algorithms or their developers. Companies must recognize that the data they collect, the decisions they automate, and the systems they deploy have real social consequences. Amazon's experience demonstrates why fairness, transparency, representation, and accountability must be central to the development of technology, particularly when that technology influences people's access to economic opportunities.
+## Why it matters
+
+The people who benefit here are the airlines, which get to look
+responsive online, and the customers who get answers. The people who are
+harmed are Black customers, who are more likely to be left waiting with
+no reply. Profit plays a role too: answering tweets is cheaper than
+running phone lines, so companies push customers toward social media
+without checking whether everyone is treated equally there. The fix the
+researchers suggest, hiding profile pictures, is simple and cheap, which
+makes it even more important that companies actually do it.
 
 ## References
 
-Dastin, J. (2018, October 10). *Amazon scraps secret AI recruiting tool that showed bias against women*. Reuters. https://www.reuters.com/article/us-amazon-com-jobs-automation-insight/amazon-scraps-secret-ai-recruiting-tool-that-showed-bias-against-women-idUSKCN1MK08G/
+Boston University Hariri Institute for Computing. (2021, November 10).
+*Racial discrimination of airline customers on Twitter*.
+<https://www.bu.edu/hic/2021/11/10/racial-discrimination-of-airline-customers-on-twitter>
 
+Gunarathne, P., Rui, H., & Seidmann, A. (2022). Racial bias in customer
+service: Evidence from Twitter. *Information Systems Research, 33*(1),
+43–54. <https://doi.org/10.1287/isre.2021.1058>
 
-Osoba, O. A., Boudreaux, B., Saunders, J., Irwin, J. L., Mueller, P. A., & Cherney, S. (2019). *Algorithmic equity: A framework for social applications* (RR-2708). RAND Corporation. https://www.rand.org/pubs/research_reports/RR2708.html
+Rui, H. (2024, February 7). *Racial bias in customer service*. Simon
+Business School, University of Rochester.
+<https://simon.rochester.edu/blog/deans-corner/racial-bias-customer-service>
+
+I drafted this post and reviewed and edited it myself.

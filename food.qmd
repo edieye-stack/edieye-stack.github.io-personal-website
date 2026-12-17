@@ -17,7 +17,7 @@ year and emissions in kg of CO2 per person per year. Kasia Kulma scraped
 and cleaned the data for TidyTuesday.
 
 ## Plot
-
+This bar chart shows the median CO2 emissions per person for each food category across all countries.
 ```{r}
 library(tidyverse)
 
@@ -26,8 +26,8 @@ food <- read_csv("https://raw.githubusercontent.com/rfordatascience/tidytuesday/
 food |>
   group_by(food_category) |>
   summarize(median_co2 = median(co2_emmission)) |>
-  ggplot(aes(x = median_co2, y = fct_reorder(food_category, median_co2))) +
-  geom_col(fill = "#1F4E4A") +
+ggplot(aes(x = median_co2, y = reorder(food_category, median_co2))) +
+geom_col(fill = "darkgreen") +
   labs(
     x = "Median CO2 emissions across countries (kg per person per year)",
     y = NULL,

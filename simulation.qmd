@@ -1,8 +1,8 @@
 ---
-title: "Beating the Traffic: A Simulation Study"
-subtitle: "How Traffic Light Timing Affects Vehicle Waiting Times"
+title: "Seen 2 Minutes Ago: A Texting Simulation"
+subtitle: "How long are you stuck waiting for a text back?"
 author: "El Hadji Dieye"
-date: "November 16, 2026"
+date: "December 16, 2026"
 format:
   html:
     toc: true
@@ -15,304 +15,133 @@ execute:
 
 ## Introduction
 
-Traffic lights help manage the movement of vehicles at busy intersections, but the amount of time allocated to red and green lights can affect how long drivers wait. In this project, I investigate how different traffic light schedules perform under light, moderate, and heavy traffic conditions. I use simulation in R to generate random vehicle arrivals, model waiting lines, and compare the average waiting times produced by two different traffic light systems.
+Everyone knows the feeling of sending a text and then staring at the
+screen waiting for a reply. In this project, I simulate three kinds of
+texters: one who replies right away, one who is always busy, and one who
+basically ghosts you. I write a function in R that simulates waiting for
+a reply, then use `map_dbl()` to repeat it 1,000 times for each texter.
+This lets me estimate the probability that you are still waiting after
+10 minutes and after a full hour.
 
 ## Understanding the Problem
 
-For this study, I compare two traffic light systems that each have a 100-second cycle.
+I compare three texters. Each one has a different chance of replying in
+any given minute:
 
-- **System A:** 40 seconds of green light and 60 seconds of red light.
-- **System B:** 60 seconds of green light and 40 seconds of red light.
-
-I also examine three different traffic conditions:
-
-- Light traffic: 4 vehicles arriving per minute.
-- Moderate traffic: 8 vehicles arriving per minute.
-- Heavy traffic: 12 vehicles arriving per minute.
+- **The Instant Replier:** 50% chance of replying each minute.
+- **The Busy One:** 10% chance of replying each minute.
+- **The Ghost:** 1% chance of replying each minute.
 
 The research question is:
 
-**How does traffic light timing affect average vehicle waiting time under different traffic conditions?**
+**For each kind of texter, what is the probability that you are still
+waiting for a reply after 10 minutes, and after 1 hour?**
 
 ### Simulation assumptions
 
-To keep the simulation manageable, I make the following assumptions:
-
-- Vehicles arrive randomly according to a Poisson process.
-- Each traffic light has a fixed 100-second cycle.
-- A vehicle can pass through the intersection every 3 seconds during a green light.
-- Vehicles arrive from one direction and wait in a single queue.
-- Vehicles are served in the order they arrive.
-- No new vehicles arrive after the one-hour observation period, but the simulation continues until the remaining queue clears.
-
-These assumptions allow me to compare the two traffic light schedules under the same conditions.
+- Every minute is like flipping a weighted coin: the texter either
+  replies (1) or doesn't (0), using their chance of replying.
+- What happens in one minute doesn't change the chance in the next
+  minute.
+- You are "still waiting" if the texter did not reply in any of the
+  minutes.
 
 ## Creating the Simulation
 
-First, I load the packages needed for the simulation and visualization.
-
 ```{r}
 library(tidyverse)
-library(purrr)
 ```
 
 ### Writing the simulation function
 
-I create a function called `simulate_traffic()`. It simulates vehicle arrivals over one hour, tracks the traffic light, and calculates how long each vehicle waits before passing through the intersection.
+The function `still_waiting()` simulates waiting for a reply for a
+certain number of minutes. It uses `sample()` to decide, for each
+minute, whether the texter replies (1) or not (0). If the total number
+of replies is 0, the function returns `TRUE`, meaning you are still
+waiting. Otherwise it returns `FALSE`.
 
 ```{r}
-simulate_traffic <- function(
-  arrival_rate,
-  green_seconds,
-  simulation_minutes = 60,
-  service_seconds = 3
-) {
-
-  simulation_seconds <- simulation_minutes * 60
-
-  queue <- numeric(0)
-  wait_times <- numeric(0)
-
-  max_queue <- 0
-  time <- 0
-
-  next_service_time <- 0
-
-  while (
-    time < simulation_seconds ||
-    length(queue) > 0
-  ) {
-
-    # Generate random vehicle arrivals
-    if (time < simulation_seconds) {
-
-      arrivals <- rpois(
-        1,
-        lambda = arrival_rate / 60
-      )
-
-      if (arrivals > 0) {
-        queue <- c(
-          queue,
-          rep(time, arrivals)
-        )
-      }
-    }
-
-    # Track the largest queue
-    max_queue <- max(
-      max_queue,
-      length(queue)
-    )
-
-    # Determine the traffic light position
-    cycle_position <- time %% 100
-
-    is_green <- cycle_position < green_seconds
-
-    # Allow one vehicle to pass every 3 seconds
-    if (
-      is_green &&
-      length(queue) > 0 &&
-      time >= next_service_time
-    ) {
-
-      arrival_time <- queue[1]
-
-      wait_times <- c(
-        wait_times,
-        time - arrival_time
-      )
-
-      queue <- queue[-1]
-
-      next_service_time <- time + service_seconds
-    }
-
-    time <- time + 1
-  }
-
-  tibble(
-    total_vehicles = length(wait_times),
-    average_wait = mean(wait_times) / 60,
-    median_wait = median(wait_times) / 60,
-    maximum_wait = max(wait_times) / 60,
-    maximum_queue = max_queue
-  )
+still_waiting <- function(reply_chance, minutes) {
+  replies <- sample(c(1, 0), size = minutes, replace = TRUE,
+                    prob = c(reply_chance, 1 - reply_chance))
+  sum(replies) == 0
 }
 ```
 
-The function returns the total number of vehicles served, their average waiting time, their median waiting time, their maximum waiting time, and the largest queue observed.
+### Running the simulation many times
 
-### Setting up the experiments
-
-Next, I define the traffic conditions and the two traffic light systems.
+One wait on its own could be lucky or unlucky, so I run the function
+1,000 times for each texter. The function `run_many()` uses `map_dbl()`
+to call `still_waiting()` 1,000 times. Since `TRUE` counts as 1 and
+`FALSE` counts as 0, the `mean()` of the results is the share of times
+you were still waiting, which is my estimate of the probability.
 
 ```{r}
-traffic_conditions <- tibble(
-  traffic_condition = factor(
-    c("Light", "Moderate", "Heavy"),
-    levels = c("Light", "Moderate", "Heavy")
-  ),
-  arrival_rate = c(4, 8, 12)
-)
-
-traffic_systems <- tibble(
-  system = c(
-    "System A",
-    "System B"
-  ),
-  green_seconds = c(40, 60)
-)
-
-simulation_design <- tidyr::crossing(
-  traffic_conditions,
-  traffic_systems
-)
-
-simulation_design
+run_many <- function(reply_chance, minutes) {
+  results <- map_dbl(1:1000, function(i) still_waiting(reply_chance, minutes))
+  mean(results)
+}
 ```
 
-This creates six experimental combinations: three traffic conditions tested under two traffic light systems.
-
-### Running repeated simulations
-
-A single simulation may produce unusual results because vehicle arrivals are random. To obtain more reliable estimates, I repeat each experiment 1,000 times.
-
-I use `map_dfr()` to repeat the simulation for every experimental combination and combine the results into one dataset.
+Next, I make a table with each texter at 10 minutes and at 1 hour, and
+run `run_many()` for each one.
 
 ```{r}
 set.seed(123)
 
-n_sims <- 1000
-
-results <- map_dfr(
-  seq_len(nrow(simulation_design)),
-  function(i) {
-
-    design <- simulation_design[i, ]
-
-    simulation_runs <- map_dfr(
-      seq_len(n_sims),
-      function(sim) {
-
-        simulate_traffic(
-          arrival_rate = design$arrival_rate,
-          green_seconds = design$green_seconds
-        )
-      }
-    )
-
-    simulation_runs |>
-      summarise(
-        across(everything(), mean)
-      ) |>
-      mutate(
-        traffic_condition = design$traffic_condition,
-        system = design$system,
-        arrival_rate = design$arrival_rate
-      )
-  }
+results <- tibble(
+  texter = c("The Instant Replier", "The Instant Replier",
+             "The Busy One", "The Busy One",
+             "The Ghost", "The Ghost"),
+  wait_time = c("10 minutes", "1 hour",
+                "10 minutes", "1 hour",
+                "10 minutes", "1 hour"),
+  probability = c(
+    run_many(0.50, 10),
+    run_many(0.50, 60),
+    run_many(0.10, 10),
+    run_many(0.10, 60),
+    run_many(0.01, 10),
+    run_many(0.01, 60)
+  )
 )
 
 results
 ```
 
-The resulting dataset contains the average simulation outcomes for each traffic condition and traffic light system.
-
 ## Visualizing the Results
 
-I use a bar chart to compare average vehicle waiting times across the three traffic conditions.
-
 ```{r}
-ggplot(
-  results,
-  aes(
-    x = traffic_condition,
-    y = average_wait,
-    fill = system
-  )
-) +
-
-  geom_col(
-    position = "dodge",
-    width = 0.7
-  ) +
-
+ggplot(results, aes(x = factor(texter, levels = c("The Instant Replier", "The Busy One", "The Ghost")),
+                    y = probability,
+                    fill = factor(wait_time, levels = c("10 minutes", "1 hour")))) +
+  geom_col(position = "dodge") +
   labs(
-    title = "How Traffic Light Timing Affects Waiting Time",
-    subtitle = "Average vehicle waiting time across 1,000 simulations",
-    x = "Traffic condition",
-    y = "Average waiting time (minutes)",
-    fill = "Traffic light system"
+    title = "The Ghost still has you waiting after an hour",
+    x = "Type of texter",
+    y = "Probability you're still waiting",
+    fill = "Time waited"
   ) +
-
-  scale_fill_manual(
-    values = c(
-      "System A" = "#2878B5",
-      "System B" = "#E07A35"
-    )
-  ) +
-
-  theme_minimal(base_size = 12) +
-
-  theme(
-    legend.position = "bottom",
-    plot.title = element_text(face = "bold")
-  )
+  theme_minimal()
 ```
 
-### Comparing Maximum Queue Sizes
-
-I also compare the average maximum queue size under each traffic condition.
-
-```{r}
-ggplot(
-  results,
-  aes(
-    x = traffic_condition,
-    y = maximum_queue,
-    fill = system
-  )
-) +
-
-  geom_col(
-    position = "dodge",
-    width = 0.7
-  ) +
-
-  labs(
-    title = "Comparing Maximum Queue Sizes",
-    subtitle = "Average maximum number of vehicles waiting",
-    x = "Traffic condition",
-    y = "Average maximum queue size",
-    fill = "Traffic light system"
-  ) +
-scale_fill_manual(
-  values = c(
-    "System A" = "#2878B5",
-    "System B" = "#E07A35"
-  )
-) +
-  
-  theme_minimal(base_size = 12) +
-
-  theme(
-    legend.position = "bottom",
-    plot.title = element_text(face = "bold")
-  )
-```
-
-## Interpreting the Results
-
-The visualizations allow me to compare how different traffic light schedules perform as the number of arriving vehicles increases.
-
-I expect System B to perform better because it provides more green-light time, allowing more vehicles to pass through the intersection. However, the difference between the systems may become more noticeable under moderate and heavy traffic conditions.
-
-When traffic volume becomes too high relative to the intersection's capacity, queues can grow and waiting times can increase substantially. The simulation helps demonstrate how traffic light timing and vehicle arrival rates work together to influence congestion.
-
-The results represent a simplified intersection rather than actual measured traffic conditions.
+With the Instant Replier, you are almost never still waiting, even after
+10 minutes. With the Busy One, there is about a 1 in 3 chance you are
+still waiting after 10 minutes, but almost no chance after an hour. The
+Ghost is a different story: you are still waiting about 90% of the time
+after 10 minutes, and more than half the time (around 55%) after a full
+hour. Even though the Ghost has a 1% chance of replying every single
+minute, those small chances take a long time to add up.
 
 ## Conclusion
 
-In this project, I developed an R function to simulate vehicle arrivals, traffic light cycles, and waiting lines at an intersection. I compared two traffic light schedules under light, moderate, and heavy traffic conditions using 1,000 repeated simulations for each combination. The results allowed me to investigate how allocating more green-light time can influence average waiting times and queue sizes. Overall, this project demonstrates how simulation can help evaluate different systems and understand how random arrivals affect real-world processes.
+In this project, I wrote a function that simulates waiting for a text
+back, using `sample()` to decide each minute whether the other person
+replies. I used `map_dbl()` to repeat it 1,000 times for three kinds of
+texters and two wait times. The results show that how often someone
+replies makes a huge difference: a 50% chance per minute means you
+basically never wait, but a 1% chance per minute means you are more
+likely than not to still be waiting an hour later. This is a simplified
+model, since real people are more likely to reply at some times of day
+than others, but it shows how small probabilities can lead to very long
+waits.

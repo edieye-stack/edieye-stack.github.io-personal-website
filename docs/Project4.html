@@ -2,13 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="El Hadji Dieye">
 
-<title>Amazon’s AI Hiring Algorithm: Bias, Gender, and Power – El Hadji</title>
+<title>Left on Read: Racial Bias in Airline Customer Service on Twitter – El Hadji</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -39,14 +39,15 @@ ul.task-list li input[type="checkbox"] {
 <meta name="quarto:offset" content="./">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-abfaf9e1bddddbb6e21593f9e2fd9101.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-ac59433922c6f2f5b3a00239eb7ca8fa.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -78,19 +79,18 @@ ul.task-list li input[type="checkbox"] {
 
 </head>
 
-<body class="nav-fixed quarto-light">
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="./index.html">
     <span class="navbar-title">El Hadji</span>
     </a>
   </div>
-            <div id="quarto-search" class="" title="Search"></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -134,6 +134,7 @@ ul.task-list li input[type="checkbox"] {
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
 </div>
+            <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
     </nav>
 </header>
@@ -142,30 +143,25 @@ ul.task-list li input[type="checkbox"] {
 <!-- sidebar -->
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
-  <li><a href="#ethical-issues" id="toc-ethical-issues" class="nav-link" data-scroll-target="#ethical-issues">Ethical Issues</a>
-  <ul class="collapse">
-  <li><a href="#representation-and-historical-bias" id="toc-representation-and-historical-bias" class="nav-link" data-scroll-target="#representation-and-historical-bias">Representation and Historical Bias</a></li>
-  <li><a href="#transparency-and-accountability" id="toc-transparency-and-accountability" class="nav-link" data-scroll-target="#transparency-and-accountability">Transparency and Accountability</a></li>
-  <li><a href="#data-collection-and-consent" id="toc-data-collection-and-consent" class="nav-link" data-scroll-target="#data-collection-and-consent">Data Collection and Consent</a></li>
-  <li><a href="#power-profit-and-responsibility" id="toc-power-profit-and-responsibility" class="nav-link" data-scroll-target="#power-profit-and-responsibility">Power, Profit, and Responsibility</a></li>
-  </ul></li>
-  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  <li><a href="#the-scenario" id="toc-the-scenario" class="nav-link active" data-scroll-target="#the-scenario">The scenario</a></li>
+  <li><a href="#the-data-science-part" id="toc-the-data-science-part" class="nav-link" data-scroll-target="#the-data-science-part">The data science part</a></li>
+  <li><a href="#the-ethical-dilemma" id="toc-the-ethical-dilemma" class="nav-link" data-scroll-target="#the-ethical-dilemma">The ethical dilemma</a></li>
+  <li><a href="#data-feminism-and-data-values-questions" id="toc-data-feminism-and-data-values-questions" class="nav-link" data-scroll-target="#data-feminism-and-data-values-questions">Data Feminism and Data Values questions</a></li>
+  <li><a href="#why-it-matters" id="toc-why-it-matters" class="nav-link" data-scroll-target="#why-it-matters">Why it matters</a></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 </nav>
     </div>
 <!-- main -->
-<main class="content column-page-left" id="quarto-document-content">
+<main class="content column-page-left" id="quarto-document-content" tabindex="-1">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Amazon’s AI Hiring Algorithm: Bias, Gender, and Power</h1>
-<p class="subtitle lead">Project 4: Ethics and Data Science</p>
+<h1 class="title">Left on Read: Racial Bias in Airline Customer Service on Twitter</h1>
 </div>
 
 
@@ -188,39 +184,38 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="introduction" class="level2">
-<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<p>Amazon’s use of artificial intelligence in recruitment illustrates how data science can reproduce discrimination rather than eliminate it. In 2014, the company began developing an experimental machine-learning system designed to evaluate job applicants’ résumés and identify promising candidates for technical positions. The goal was to make recruitment faster and more efficient by allowing an algorithm to identify qualified applicants. However, testing revealed a serious ethical problem: the system learned patterns that disadvantaged women. Although recruiters reviewed its recommendations, Amazon ultimately abandoned the experimental tool rather than deploying it as an operational hiring system. This case raises important questions about how historical data can reproduce inequality, who is responsible when algorithms discriminate, and whether efficiency should take priority over fairness. ## Background: Amazon’s AI Hiring Algorithm</p>
-<p>According to Jeffrey Dastin’s 2018 Reuters investigation, Amazon trained its recruiting algorithm using résumés submitted to the company over approximately ten years. Because the technology industry was historically dominated by men, most of the résumés in the training dataset came from male applicants. The machine-learning system identified patterns in these résumés and used them to determine which candidates appeared most qualified. As a result, the algorithm learned to associate male-dominated patterns with successful applicants. It reportedly penalized résumés containing the word “women’s,” including references to women’s organizations, and downgraded graduates of two women’s colleges. Amazon attempted to modify the system, but could not guarantee that other forms of discrimination would not emerge. The company eventually abandoned the project (Dastin, 2018).</p>
-<p>Osoba et al.&nbsp;(2019), in their RAND Corporation report <em>Algorithmic Equity: A Framework for Social Applications</em>, provide a broader explanation of this problem. They explain that recruitment algorithms can reinforce existing inequalities when they rely on historical hiring data that does not adequately represent the broader population. When past hiring decisions are used as the standard for identifying future employees, existing patterns of exclusion can become embedded in automated systems. Amazon’s experience demonstrates how an algorithm can reproduce human inequalities even when discrimination is not explicitly programmed into it.</p>
+<section id="the-scenario" class="level2">
+<h2 class="anchored" data-anchor-id="the-scenario">The scenario</h2>
+<p>When a flight gets delayed or a bag goes missing, a lot of people do not call the airline. They complain on Twitter (now X) by tagging the airline’s account, and a customer service agent replies, usually by asking the customer to send a direct message. This is fast and public, and many companies now use social media as one of their main customer service channels.</p>
+<p>A group of researchers, Priyanga Gunarathne, Huaxia Rui, and Abraham Seidmann, wanted to know whether every customer gets the same treatment in this setting. They collected more than 57,000 complaints that customers tweeted at seven major U.S. airlines between September 2014 and May 2015 (Boston University Hariri Institute, 2021). For each complaint, they recorded whether the airline replied.</p>
 </section>
-<section id="ethical-issues" class="level2">
-<h2 class="anchored" data-anchor-id="ethical-issues">Ethical Issues</h2>
-<section id="representation-and-historical-bias" class="level3">
-<h3 class="anchored" data-anchor-id="representation-and-historical-bias">Representation and Historical Bias</h3>
-<p>One major ethical issue in Amazon’s hiring algorithm was the lack of representation in its training data. Because most of the historical résumés came from men, women were underrepresented in the information used to teach the algorithm what a successful candidate looked like. This created a cycle in which the system treated past hiring patterns as evidence of future potential. Rather than evaluating applicants based on their individual qualifications, the algorithm learned associations that disadvantaged women. Osoba et al.&nbsp;(2019) explain that historical bias occurs when algorithms reproduce inequalities already present in the data used to train them. This demonstrates why representative datasets are essential: when certain groups are excluded from the data, they can also become excluded from the opportunities created by the technology.</p>
+<section id="the-data-science-part" class="level2">
+<h2 class="anchored" data-anchor-id="the-data-science-part">The data science part</h2>
+<p>The tweets do not say what race the customer is, so the researchers used a facial recognition AI model on each customer’s Twitter profile picture to estimate their race (Boston University Hariri Institute, 2021). Then they compared how often the airlines answered complaints from customers of different races, while comparing customers who were otherwise similar.</p>
+<p>The result: Black customers were about 12% less likely than similar white customers to get a reply from the airline (Boston University Hariri Institute, 2021). In raw numbers, agents answered about 49.5% of complaints from white customers and 50.07% from Asian customers, but only 44.78% from Black customers (Rui, 2024). There was no significant difference for Asian or Hispanic customers compared to white customers (Rui, 2024).</p>
+<p>To check that race was really the reason, the researchers ran a test on customers whose profile pictures did not show their race. For those customers, the gap disappeared (Boston University Hariri Institute, 2021). This suggests that the agents were reacting, probably without realizing it, to the face in the profile picture. Rui (2024) describes this as implicit bias rather than explicit, on-purpose discrimination.</p>
 </section>
-<section id="transparency-and-accountability" class="level3">
-<h3 class="anchored" data-anchor-id="transparency-and-accountability">Transparency and Accountability</h3>
-<p>Another ethical concern is the lack of transparency and accountability surrounding automated hiring systems. Applicants generally cannot see how an algorithm evaluates their qualifications, what information influences its recommendations, or why they may be ranked lower than other candidates. Osoba et al.&nbsp;(2019) identify an accountability gap in recruitment algorithms, explaining that discrimination can occur without clear responsibility being assigned to either the employer or the technology provider. This raises an important question: if an algorithm disadvantages a qualified applicant, who should be held responsible? In Amazon’s case, the company eventually abandoned the system because it could not guarantee that removing specific gender-related terms would eliminate other forms of discrimination. This suggests that companies cannot simply correct individual examples of bias and assume their systems are fair. They must continuously evaluate how their algorithms operate and remain accountable for their consequences.</p>
+<section id="the-ethical-dilemma" class="level2">
+<h2 class="anchored" data-anchor-id="the-ethical-dilemma">The ethical dilemma</h2>
+<p>The dilemma has two sides. The first is the airlines: their agents gave worse service to Black customers, which is unfair even if nobody meant to do it. The second is the study itself: to find the bias, the researchers had to use facial recognition to guess the race of thousands of people from their profile pictures, without asking them. Using AI to label people by race is risky, and the customers never agreed to be part of a study. So the question is whether it is acceptable to use a tool like this to uncover discrimination, and what companies should do once they know it is happening.</p>
 </section>
-<section id="data-collection-and-consent" class="level3">
-<h3 class="anchored" data-anchor-id="data-collection-and-consent">Data Collection and Consent</h3>
-<p>The collection and use of personal information in automated recruitment also raises ethical concerns. Résumés contain personal information about applicants’ education, professional experiences, skills, and organizational affiliations. When this information is collected and used to train machine-learning systems, applicants may have limited knowledge of how their information contributes to future hiring decisions. In Amazon’s case, historical résumés became training material for a system designed to evaluate future candidates. Although using existing applicant information can help companies identify patterns and improve recruitment efficiency, it also raises questions about informed consent, privacy, and the appropriate use of personal data. Applicants should have a reasonable understanding of how their information is being used, particularly when automated systems can influence access to employment opportunities. This is an ethical concern about the relationship between individuals and organizations that collect and control their information.</p>
+<section id="data-feminism-and-data-values-questions" class="level2">
+<h2 class="anchored" data-anchor-id="data-feminism-and-data-values-questions">Data Feminism and Data Values questions</h2>
+<p><strong>Who benefits from the data, and who is neglected or harmed?</strong> The customers who got replies benefited, because their problems were more likely to be fixed. Black customers were the ones neglected. They were more likely to be left waiting with no answer for a delayed flight or a lost bag, even though they had the same kind of problem as everyone else. The airlines also benefit from the public image of being responsive on social media, while the customers who were ignored are mostly invisible in that picture.</p>
+<p><strong>Recognize and reduce bias in ourselves and our data (Data Values principle 7).</strong> This case shows how bias can show up even when no one plans it. No airline had a rule saying to ignore Black customers. Each agent just made quick decisions about which tweets to answer, and those small choices added up to a clear pattern across 57,000 complaints. The researchers’ recommendation follows this principle directly: hide customer profile pictures from the agents, so the face can’t influence who gets helped (Rui, 2024).</p>
+<p><strong>Protect the privacy and security of people represented in the data (Data Values principle 11).</strong> The tweets were public, but the customers did not agree to have their faces analyzed by an AI model that guesses their race. Facial recognition is also known to be less accurate for some groups, so some customers may have been labeled wrong. The researchers used this tool for a good reason, to uncover discrimination, but it is still sensitive information, and it should be handled carefully and not shared at the level of individual people.</p>
+<p><strong>Think carefully about the ethical implications of data choices and their impacts on people and society (Data Values principle 9).</strong> The researchers made a deliberate choice to use a risky tool in order to measure a harm that would otherwise stay hidden. Without the race labels, no one could prove the gap existed. Boston University’s write-up notes that regulators could use the same method to measure discrimination on social media and enforce better practices (Boston University Hariri Institute, 2021). This shows that the same technology can be used to harm people or to protect them, depending on who uses it and why.</p>
 </section>
-<section id="power-profit-and-responsibility" class="level3">
-<h3 class="anchored" data-anchor-id="power-profit-and-responsibility">Power, Profit, and Responsibility</h3>
-<p>Amazon’s experiment also demonstrates how technological power is concentrated within large corporations. Companies developing automated recruitment systems have significant control over how applicants are evaluated and which qualifications are considered valuable. While employers may benefit from faster recruitment and reduced administrative work, applicants have considerably less power to challenge the systems evaluating them. Osoba et al.&nbsp;(2019) explain that recruitment algorithms can create inequalities through limited representation, biased training data, and gaps in accountability. In this situation, the potential benefits of automation are not necessarily distributed equally. Employers gain tools that can make recruitment more efficient, while applicants may face additional barriers if the technology reproduces existing discrimination. This raises a broader ethical question about whether private companies should have such significant influence over access to employment without sufficient transparency, independent oversight, and protections for affected individuals.</p>
-</section>
-</section>
-<section id="conclusion" class="level2">
-<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
-<p>Amazon’s experimental hiring algorithm demonstrates that artificial intelligence is not automatically objective or fair. Although the technology was developed to improve recruitment efficiency, its reliance on historically male-dominated data created a system that disadvantaged women. This case shows how existing social inequalities can become embedded in technological systems and reproduced through automated decision-making. The primary beneficiaries of recruitment automation are often the organizations that gain efficiency and control over hiring processes, while applicants may bear the consequences of biased evaluations. Ultimately, responsibility for ethical artificial intelligence cannot be placed entirely on algorithms or their developers. Companies must recognize that the data they collect, the decisions they automate, and the systems they deploy have real social consequences. Amazon’s experience demonstrates why fairness, transparency, representation, and accountability must be central to the development of technology, particularly when that technology influences people’s access to economic opportunities.</p>
+<section id="why-it-matters" class="level2">
+<h2 class="anchored" data-anchor-id="why-it-matters">Why it matters</h2>
+<p>The people who benefit here are the airlines, which get to look responsive online, and the customers who get answers. The people who are harmed are Black customers, who are more likely to be left waiting with no reply. Profit plays a role too: answering tweets is cheaper than running phone lines, so companies push customers toward social media without checking whether everyone is treated equally there. The fix the researchers suggest, hiding profile pictures, is simple and cheap, which makes it even more important that companies actually do it.</p>
 </section>
 <section id="references" class="level2">
 <h2 class="anchored" data-anchor-id="references">References</h2>
-<p>Dastin, J. (2018, October 10). <em>Amazon scraps secret AI recruiting tool that showed bias against women</em>. Reuters. https://www.reuters.com/article/us-amazon-com-jobs-automation-insight/amazon-scraps-secret-ai-recruiting-tool-that-showed-bias-against-women-idUSKCN1MK08G/</p>
-<p>Osoba, O. A., Boudreaux, B., Saunders, J., Irwin, J. L., Mueller, P. A., &amp; Cherney, S. (2019). <em>Algorithmic equity: A framework for social applications</em> (RR-2708). RAND Corporation. https://www.rand.org/pubs/research_reports/RR2708.html</p>
+<p>Boston University Hariri Institute for Computing. (2021, November 10). <em>Racial discrimination of airline customers on Twitter</em>. <a href="https://www.bu.edu/hic/2021/11/10/racial-discrimination-of-airline-customers-on-twitter" class="uri">https://www.bu.edu/hic/2021/11/10/racial-discrimination-of-airline-customers-on-twitter</a></p>
+<p>Gunarathne, P., Rui, H., &amp; Seidmann, A. (2022). Racial bias in customer service: Evidence from Twitter. <em>Information Systems Research, 33</em>(1), 43–54. <a href="https://doi.org/10.1287/isre.2021.1058" class="uri">https://doi.org/10.1287/isre.2021.1058</a></p>
+<p>Rui, H. (2024, February 7). <em>Racial bias in customer service</em>. Simon Business School, University of Rochester. <a href="https://simon.rochester.edu/blog/deans-corner/racial-bias-customer-service" class="uri">https://simon.rochester.edu/blog/deans-corner/racial-bias-customer-service</a></p>
+<p>I drafted this post and reviewed and edited it myself.</p>
 
 
 </section>
@@ -304,7 +299,8 @@ ul.task-list li input[type="checkbox"] {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -313,8 +309,69 @@ ul.task-list li input[type="checkbox"] {
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -328,6 +385,7 @@ ul.task-list li input[type="checkbox"] {
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -490,44 +548,54 @@ ul.task-list li input[type="checkbox"] {
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -625,6 +693,9 @@ ul.task-list li input[type="checkbox"] {
       }
     }
   });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
 </div> <!-- /content -->
 <footer class="footer">
