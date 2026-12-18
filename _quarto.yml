@@ -20,6 +20,8 @@ website:
         text: Airline Customer Service
       - href: project5.qmd
         text: Traffic Stops
+      - href: presentation.qmd
+        text: Presentation
     right:
       - icon: github
         href: https://github.com/edieye-stack/edieye-stack.github.io-personal-website

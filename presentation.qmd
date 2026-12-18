@@ -1,0 +1,40 @@
+---
+title: "Still Waiting"
+subtitle: "Five projects about one thing we all hate: waiting"
+author: "El Hadji Dieye"
+format:
+  revealjs:
+    scrollable: true
+    slide-number: true
+    embed-resources: true
+---
+
+## Water and food
+
+- Uganda has the most recorded water points in Africa
+- Beef has the biggest carbon footprint per person
+
+## Waiting for Netflix
+
+- Action movies take about 4 years to reach Netflix
+- Classics take about 42 years
+- Record: *The Battle of Midway*, a 75-year wait
+
+## Waiting for a text back
+
+- The Instant Replier: you almost never wait
+- The Busy One: about a 1 in 3 chance you're still waiting after 10 minutes
+- The Ghost: still waiting after a full hour more than half the time
+
+## Left on read by an airline
+
+- Black customers were 12% less likely to get a reply on Twitter
+- When the profile photo was hidden, the gap disappeared
+
+## Waiting for a search to end
+
+- In San Diego, San Francisco, and Oakland, Black drivers were searched 3 to 5 times as often as white drivers
+
+## Thank you
+
+All the projects are on this website.
