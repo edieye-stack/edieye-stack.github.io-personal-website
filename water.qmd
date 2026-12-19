@@ -8,27 +8,63 @@ execute:
 
 ## The data
 
-This TidyTuesday dataset (May 4, 2021) comes from the Water Point Data
-Exchange (WPDx), a platform that pulls together water point records
-collected by governments, NGOs, and researchers. Each row is one water
-point, such as a borehole, well, spring, or tap, with its location,
-country, water source type, install year, and whether water was
-available when it was last checked. The TidyTuesday version keeps a
-subset of columns and is filtered mostly to countries in Africa, with
-about 470,000 water points in total.
+This dataset comes from the Water Point Data Exchange (WPDx), a platform
+that pulls together water point records collected by governments, NGOs,
+and researchers. Each row is one water point, such as a borehole, well,
+spring, or tap. The version I use keeps a subset of columns and is
+filtered mostly to countries in Africa, with about 470,000 water points
+in total. I want to know which countries have the most recorded water
+points.
 
-## Plot
-This bar chart shows the eight countries with the most recorded water points in the dataset.
 ```{r}
+# Load the tidyverse packages (dplyr, ggplot2, readr, and more)
 library(tidyverse)
 
+# Read the water point data from the TidyTuesday GitHub repository
 water <- read_csv("https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2021/2021-05-04/water.csv")
+```
 
+### A first look at the original data
+
+Before the analysis, here are the first few rows of the columns I care
+about most.
+
+```{r}
+# Show the first 5 rows of a few key columns
+water |>
+  select(country_name, water_source, water_tech, install_year, status_id) |>
+  head(5) |>
+  knitr::kable(caption = "First five rows of the original water point data")
+```
+
+The main variables are:
+
+- `country_name`: the country the water point is in.
+- `water_source`: where the water comes from, such as a borehole, a
+  protected spring, or surface water.
+- `water_tech`: the technology used to get the water out, such as a hand
+  pump.
+- `install_year`: the year the water point was installed.
+- `status_id`: whether water was available the last time someone
+  checked (y = yes, n = no, u = unknown).
+- `lat_deg` and `lon_deg`: the latitude and longitude of the water point.
+
+## Which countries have the most water points?
+
+To answer this, I count the water points in each country, sort the
+countries from most to fewest, and keep the top eight.
+
+```{r}
+#| fig-cap: "The eight countries with the most recorded water points in the WPDx data. Uganda has the most by far."
+#| fig-alt: "Horizontal bar chart of the number of recorded water points for the eight countries with the most. Uganda has the longest bar, followed by Nigeria and Sierra Leone. Liberia, Ethiopia, Tanzania, Swaziland, and Zimbabwe have far fewer."
+
+# Count water points per country and keep the 8 countries with the most
 water_counts <- water |>
-  count(country_name) |>
-  arrange(desc(n)) |>
-  head(8)
+  count(country_name) |>       # one row per country, n = number of water points
+  arrange(desc(n)) |>          # sort from most to fewest
+  head(8)                      # keep the top 8
 
+# Bar chart, with countries sorted so the biggest bar is on top
 ggplot(water_counts, aes(x = n, y = reorder(country_name, n))) +
   geom_col(fill = "steelblue") +
   labs(
@@ -39,10 +75,17 @@ ggplot(water_counts, aes(x = n, y = reorder(country_name, n))) +
   theme_minimal()
 ```
 
+This bar chart shows the eight countries with the most recorded water
+points in the dataset. Uganda has far more records than any other
+country, followed by Nigeria and Sierra Leone. These counts show where
+water points were recorded, not necessarily where water access is best,
+since some countries and organizations report much more data than
+others.
 
 ## Source
 
-TidyTuesday page:
+Data from: R for Data Science Online Learning Community. (2021, May 4).
+*Water access points* \[Data set\]. TidyTuesday, GitHub.
 <https://github.com/rfordatascience/tidytuesday/tree/main/data/2021/2021-05-04>
 
 Original data: Water Point Data Exchange. (2021). *Water Point Data

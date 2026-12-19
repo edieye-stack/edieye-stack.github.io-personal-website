@@ -49,6 +49,7 @@ waiting for a reply after 10 minutes, and after 1 hour?**
 ## Creating the Simulation
 
 ```{r}
+# Load the tidyverse packages (includes purrr for map_dbl)
 library(tidyverse)
 ```
 
@@ -61,9 +62,13 @@ of replies is 0, the function returns `TRUE`, meaning you are still
 waiting. Otherwise it returns `FALSE`.
 
 ```{r}
+# Simulate waiting for a reply for a number of minutes.
+# Returns TRUE if they never replied (you're still waiting).
 still_waiting <- function(reply_chance, minutes) {
+  # one weighted coin flip per minute: 1 = replied, 0 = didn't
   replies <- sample(c(1, 0), size = minutes, replace = TRUE,
                     prob = c(reply_chance, 1 - reply_chance))
+  # no replies at all means you're still waiting
   sum(replies) == 0
 }
 ```
@@ -77,6 +82,8 @@ to call `still_waiting()` 1,000 times. Since `TRUE` counts as 1 and
 you were still waiting, which is my estimate of the probability.
 
 ```{r}
+# Run still_waiting() 1,000 times and return the share of TRUEs,
+# which is the estimated probability you're still waiting
 run_many <- function(reply_chance, minutes) {
   results <- map_dbl(1:1000, function(i) still_waiting(reply_chance, minutes))
   mean(results)
@@ -87,7 +94,10 @@ Next, I make a table with each texter at 10 minutes and at 1 hour, and
 run `run_many()` for each one.
 
 ```{r}
+# Set the random seed so the results are the same every time
 set.seed(123)
+
+# One row for each texter at each wait time
 
 results <- tibble(
   texter = c("The Instant Replier", "The Instant Replier",
@@ -106,12 +116,17 @@ results <- tibble(
   )
 )
 
+# Print the results table
 results
 ```
 
 ## Visualizing the Results
 
 ```{r}
+#| fig-cap: "Estimated probability that you are still waiting for a text back after 10 minutes and after 1 hour, for three kinds of texters, based on 1,000 simulations each."
+#| fig-alt: "Grouped bar chart of the probability you are still waiting for a reply. The Instant Replier is near 0 percent at both times. The Busy One is about 35 percent at 10 minutes and near 0 at 1 hour. The Ghost is about 90 percent at 10 minutes and about 55 percent at 1 hour."
+
+# Bar chart, with texters and wait times in a set order
 ggplot(results, aes(x = factor(texter, levels = c("The Instant Replier", "The Busy One", "The Ghost")),
                     y = probability,
                     fill = factor(wait_time, levels = c("10 minutes", "1 hour")))) +

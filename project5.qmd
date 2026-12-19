@@ -14,10 +14,13 @@ format:
 In this project I use SQL to look at police traffic stops in three California cities: San Diego, San Francisco, and Oakland. The data come from the Stanford Open Policing Project. I ask two questions: how did the number of car stops change over the years, and once a driver is stopped, how often are they searched, depending on their race?
 
 ```{r}
+# Load the tidyverse packages (for ggplot)
 library(tidyverse)
 
+# Connection setting needed for this database server
 Sys.setenv(MARIADB_TLS_DISABLE_PEER_VERIFICATION = 1)
 
+# Connect to the traffic database; the login is read from .Renviron
 con_traffic <- DBI::dbConnect(
   RMariaDB::MariaDB(),
   dbname = "traffic",
@@ -27,6 +30,27 @@ con_traffic <- DBI::dbConnect(
 )
 ```
 
+## A first look at the original data
+
+Each of the three tables has one row per police stop. Here are the first five rows of the San Diego table, showing the columns I use.
+
+```{sql}
+--| connection: con_traffic
+-- Preview only: the first 5 stops in San Diego, for the columns I use
+SELECT date, type, subject_race, search_conducted
+FROM ca_san_diego_2020_04_01
+LIMIT 5
+```
+
+The variables I use are:
+
+- `date`: the date of the stop.
+- `type`: whether it was a vehicle stop (`vehicular`) or a pedestrian stop.
+- `subject_race`: the race of the person stopped, as recorded by the officer.
+- `search_conducted`: 1 if the officer searched the person or vehicle, 0 if not.
+
+The San Francisco and Oakland tables have the same columns.
+
 ## Question 1: How did traffic stops change over time?
 
 Some years only have part of the data (for example, San Diego's data stops early in 2017), so counting total stops per year would make those years look like big drops. Instead, I divide the number of stops in each year by the number of different days in the data for that year. That gives the average number of car stops per day. `UNION ALL` stacks the results for the three cities into one table.
@@ -34,6 +58,9 @@ Some years only have part of the data (for example, San Diego's data stops early
 ```{sql}
 --| connection: con_traffic
 --| output.var: "stops_year"
+-- Stops per day for each year in each city:
+-- total stops divided by the number of different days with data,
+-- then UNION ALL stacks the three cities into one table
 SELECT 'San Diego' AS city,
        YEAR(date) AS year,
        COUNT(*) / COUNT(DISTINCT date) AS stops_per_day
@@ -58,6 +85,10 @@ ORDER BY city, year
 ```
 
 ```{r}
+#| fig-cap: "Average number of vehicle stops per day in each year of data for San Diego, San Francisco, and Oakland."
+#| fig-alt: "Line chart of average vehicle stops per day by year, with one line per city. San Diego has the most stops per day and declines from 2014 to 2016. San Francisco declines from about 300 a day in 2008 to about 200 a day by 2013. Oakland has far fewer stops but rises over its time period."
+
+# Line chart of stops per day over time, one line per city
 ggplot(stops_year, aes(x = year, y = stops_per_day, color = city)) +
   geom_line() +
   geom_point() +
@@ -79,6 +110,8 @@ Next I look at how often a stop ends in a search. The `search_conducted` column 
 ```{sql}
 --| connection: con_traffic
 --| output.var: "search_race"
+-- Search rate by race in each city: the average of search_conducted (0 or 1)
+-- is the share of stops with a search; multiply by 100 for a percent
 SELECT 'San Diego' AS city,
        subject_race,
        COUNT(*) AS n_stops,
@@ -112,6 +145,10 @@ ORDER BY city, search_percent DESC
 ```
 
 ```{r}
+#| fig-cap: "Percent of vehicle stops that ended in a search, by driver race, in San Diego, San Francisco, and Oakland."
+#| fig-alt: "Grouped bar chart of the percent of vehicle stops with a search by driver race, with one bar per city. Black drivers have the highest search rate in every city, about 29 percent in Oakland, 16 percent in San Francisco, and 9 percent in San Diego. Hispanic drivers are second. White and Asian or Pacific Islander drivers have the lowest rates, around 3 to 8 percent."
+
+# Bar chart of search rates, with the three cities side by side
 ggplot(search_race, aes(x = subject_race, y = search_percent, fill = city)) +
   geom_col(position = "dodge") +
   labs(
@@ -126,6 +163,7 @@ ggplot(search_race, aes(x = subject_race, y = search_percent, fill = city)) +
 This plot shows the percent of car stops that ended in a search, by race and city. The pattern is the same in all three cities: Black drivers were searched the most, then Hispanic drivers, then white and Asian/Pacific Islander drivers. In Oakland, about 29% of stops of Black drivers ended in a search, compared with about 8% for white drivers. In San Francisco it was about 16% vs 3%, and in San Diego about 9% vs 3%. In every city, Black drivers were searched about three to five times as often as white drivers.
 
 ```{r}
+# Print the query results as a table
 knitr::kable(
   search_race,
   col.names = c("City", "Driver race", "Number of stops", "Search rate (%)"),
@@ -136,6 +174,7 @@ knitr::kable(
 The table shows the exact numbers behind the bar chart. Every percent is based on thousands of stops, so the differences are not just random.
 
 ```{r}
+# Close the database connection
 DBI::dbDisconnect(con_traffic)
 ```
 
@@ -145,6 +184,6 @@ I used SQL to pull data from three tables in the Stanford Open Policing Project,
 
 ## Data Source
 
-Pierson, Emma, Camelia Simoiu, Jan Overgoor, Sam Corbett-Davies, Daniel Jenson, Amy Shoemaker, Vignesh Ramachandran, Phoebe Barghouty, Cheryl Phillips, Ravi Shroff, and Sharad Goel. 2020. "A Large-Scale Analysis of Racial Disparities in Police Stops Across the United States." *Nature Human Behaviour*, 1–10.
+Original data and research: Pierson, Emma, Camelia Simoiu, Jan Overgoor, Sam Corbett-Davies, Daniel Jenson, Amy Shoemaker, Vignesh Ramachandran, Phoebe Barghouty, Cheryl Phillips, Ravi Shroff, and Sharad Goel. 2020. "A Large-Scale Analysis of Racial Disparities in Police Stops Across the United States." *Nature Human Behaviour* 4 (7): 736–745. <https://doi.org/10.1038/s41562-020-0858-1>
 
-The data are from the Stanford Open Policing Project: <https://openpolicing.stanford.edu/>. The tables used here are `ca_san_diego_2020_04_01`, `ca_san_francisco_2020_04_01`, and `ca_oakland_2020_04_01`.
+Data from: Stanford Open Policing Project. (2020). *Stanford Open Policing Project data* \[Data set\]. Stanford Computational Policy Lab. <https://openpolicing.stanford.edu/data/>. I accessed the data through a MariaDB database copy of the project's tables. The tables used here are `ca_san_diego_2020_04_01`, `ca_san_francisco_2020_04_01`, and `ca_oakland_2020_04_01`.

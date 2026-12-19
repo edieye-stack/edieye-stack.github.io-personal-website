@@ -8,38 +8,76 @@ execute:
 
 ## The data
 
-This TidyTuesday dataset (February 18, 2020) comes from nu3's Food
-Carbon Footprint Index 2018, which uses FAO data to estimate how much of
-each food category people eat in 130 countries and the CO2 emissions
-tied to that consumption. Each row is one country and one food category
-(for example beef, rice, or milk), with consumption in kg per person per
-year and emissions in kg of CO2 per person per year. Kasia Kulma scraped
-and cleaned the data for TidyTuesday.
+This dataset comes from nu3's Food Carbon Footprint Index 2018, which
+uses data from the Food and Agriculture Organization (FAO) to estimate
+how much of each food category people eat in 130 countries, and the CO2
+emissions tied to that food. Kasia Kulma scraped and cleaned the data
+for TidyTuesday. I want to know which foods have the biggest carbon
+footprint for a typical country.
 
-## Plot
-This bar chart shows the median CO2 emissions per person for each food category across all countries.
 ```{r}
+# Load the tidyverse packages
 library(tidyverse)
 
+# Read the food consumption data from the TidyTuesday GitHub repository
 food <- read_csv("https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2020/2020-02-18/food_consumption.csv")
+```
+
+### A first look at the original data
+
+```{r}
+# Show the first 5 rows of the original data
+food |>
+  head(5) |>
+  knitr::kable(caption = "First five rows of the original food consumption data")
+```
+
+The dataset has 1,430 rows, one for each country and food category, and
+four variables:
+
+- `country`: the country.
+- `food_category`: one of 11 food types, such as beef, pork, rice, or
+  milk (including cheese).
+- `consumption`: how much of that food a person eats per year, in kg.
+- `co2_emmission`: the CO2 emissions from that food per person per
+  year, in kg. (The column name is misspelled in the original data.)
+
+## Which foods have the biggest footprint?
+
+For each food category, I take the median CO2 emissions across all 130
+countries. I use the median instead of the mean so that a few countries
+that eat a lot of one food don't pull the number up.
+
+```{r}
+#| fig-cap: "Median CO2 emissions per person per year for each food category, across 130 countries. Beef is by far the highest, followed by milk and cheese."
+#| fig-alt: "Horizontal bar chart of median CO2 emissions per person per year by food category. Beef is highest at about 256 kg, then milk including cheese at about 158 kg. Lamb and goat, pork, fish, and poultry are much lower, and soybeans are close to zero."
 
 food |>
-  group_by(food_category) |>
-  summarize(median_co2 = median(co2_emmission)) |>
-ggplot(aes(x = median_co2, y = reorder(food_category, median_co2))) +
-geom_col(fill = "darkgreen") +
+  group_by(food_category) |>                              # one group per food type
+  summarize(median_co2 = median(co2_emmission)) |>        # median CO2 across countries
+  ggplot(aes(x = median_co2,
+             y = reorder(food_category, median_co2))) +   # sort foods by median CO2
+  geom_col(fill = "darkgreen") +
   labs(
     x = "Median CO2 emissions across countries (kg per person per year)",
-    y = NULL,
+    y = "Food category",
     title = "Beef and dairy have the largest footprints per person"
   ) +
   theme_minimal()
 ```
 
+This bar chart shows the median CO2 emissions per person for each food
+category. Beef stands out at about 256 kg of CO2 per person per year,
+followed by milk and cheese at about 158 kg. Every other food is under
+50 kg, and soybeans are close to zero. Cutting back on beef and dairy
+would make the biggest difference to a typical person's food footprint.
+
 ## Source
 
-TidyTuesday page:
+Data from: R for Data Science Online Learning Community. (2020,
+February 18). *Food's carbon footprint* \[Data set\]. TidyTuesday,
+GitHub.
 <https://github.com/rfordatascience/tidytuesday/tree/main/data/2020/2020-02-18>
 
-Original data: nu3. (2018). *Food carbon footprint index 2018*.
-<https://www.nu3.de/blogs/nutrition/food-carbon-footprint-index-2018>
+Original data: nu3. (2018). *Food carbon footprint index 2018*. nu3
+GmbH. <https://www.nu3.de/blogs/nutrition/food-carbon-footprint-index-2018>

@@ -185,8 +185,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#the-data" id="toc-the-data" class="nav-link active" data-scroll-target="#the-data">The data</a></li>
-  <li><a href="#plot" id="toc-plot" class="nav-link" data-scroll-target="#plot">Plot</a></li>
+  <li><a href="#the-data" id="toc-the-data" class="nav-link active" data-scroll-target="#the-data">The data</a>
+  <ul class="collapse">
+  <li><a href="#a-first-look-at-the-original-data" id="toc-a-first-look-at-the-original-data" class="nav-link" data-scroll-target="#a-first-look-at-the-original-data">A first look at the original data</a></li>
+  </ul></li>
+  <li><a href="#which-countries-have-the-most-water-points" id="toc-which-countries-have-the-most-water-points" class="nav-link" data-scroll-target="#which-countries-have-the-most-water-points">Which countries have the most water points?</a></li>
   <li><a href="#source" id="toc-source" class="nav-link" data-scroll-target="#source">Source</a></li>
   </ul>
 </nav>
@@ -215,41 +218,126 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="the-data" class="level2">
 <h2 class="anchored" data-anchor-id="the-data">The data</h2>
-<p>This TidyTuesday dataset (May 4, 2021) comes from the Water Point Data Exchange (WPDx), a platform that pulls together water point records collected by governments, NGOs, and researchers. Each row is one water point, such as a borehole, well, spring, or tap, with its location, country, water source type, install year, and whether water was available when it was last checked. The TidyTuesday version keeps a subset of columns and is filtered mostly to countries in Africa, with about 470,000 water points in total.</p>
-</section>
-<section id="plot" class="level2">
-<h2 class="anchored" data-anchor-id="plot">Plot</h2>
-<p>This bar chart shows the eight countries with the most recorded water points in the dataset.</p>
+<p>This dataset comes from the Water Point Data Exchange (WPDx), a platform that pulls together water point records collected by governments, NGOs, and researchers. Each row is one water point, such as a borehole, well, spring, or tap. The version I use keeps a subset of columns and is filtered mostly to countries in Africa, with about 470,000 water points in total. I want to know which countries have the most recorded water points.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>water <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2021/2021-05-04/water.csv"</span>)</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>water_counts <span class="ot">&lt;-</span> water <span class="sc">|&gt;</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(country_name) <span class="sc">|&gt;</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(n)) <span class="sc">|&gt;</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">8</span>)</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(water_counts, <span class="fu">aes</span>(<span class="at">x =</span> n, <span class="at">y =</span> <span class="fu">reorder</span>(country_name, n))) <span class="sc">+</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">fill =</span> <span class="st">"steelblue"</span>) <span class="sc">+</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Number of water points"</span>,</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Country"</span>,</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Countries with the most recorded water points"</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Load the tidyverse packages (dplyr, ggplot2, readr, and more)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Read the water point data from the TidyTuesday GitHub repository</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>water <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2021/2021-05-04/water.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="a-first-look-at-the-original-data" class="level3">
+<h3 class="anchored" data-anchor-id="a-first-look-at-the-original-data">A first look at the original data</h3>
+<p>Before the analysis, here are the first few rows of the columns I care about most.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Show the first 5 rows of a few key columns</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>water <span class="sc">|&gt;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(country_name, water_source, water_tech, install_year, status_id) <span class="sc">|&gt;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">5</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">caption =</span> <span class="st">"First five rows of the original water point data"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div>
+<table class="caption-top table table-sm table-striped small">
+<caption>First five rows of the original water point data</caption>
+<colgroup>
+<col style="width: 18%">
+<col style="width: 32%">
+<col style="width: 15%">
+<col style="width: 18%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">country_name</th>
+<th style="text-align: left;">water_source</th>
+<th style="text-align: left;">water_tech</th>
+<th style="text-align: right;">install_year</th>
+<th style="text-align: left;">status_id</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Ethiopia</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: left;">y</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Ethiopia</td>
+<td style="text-align: left;">Protected Spring</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: right;">2019</td>
+<td style="text-align: left;">y</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Kenya</td>
+<td style="text-align: left;">Protected Shallow Well</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: left;">y</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Kenya</td>
+<td style="text-align: left;">Borehole</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: left;">y</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Kenya</td>
+<td style="text-align: left;">Protected Shallow Well</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: left;">y</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The main variables are:</p>
+<ul>
+<li><code>country_name</code>: the country the water point is in.</li>
+<li><code>water_source</code>: where the water comes from, such as a borehole, a protected spring, or surface water.</li>
+<li><code>water_tech</code>: the technology used to get the water out, such as a hand pump.</li>
+<li><code>install_year</code>: the year the water point was installed.</li>
+<li><code>status_id</code>: whether water was available the last time someone checked (y = yes, n = no, u = unknown).</li>
+<li><code>lat_deg</code> and <code>lon_deg</code>: the latitude and longitude of the water point.</li>
+</ul>
+</section>
+</section>
+<section id="which-countries-have-the-most-water-points" class="level2">
+<h2 class="anchored" data-anchor-id="which-countries-have-the-most-water-points">Which countries have the most water points?</h2>
+<p>To answer this, I count the water points in each country, sort the countries from most to fewest, and keep the top eight.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Count water points per country and keep the 8 countries with the most</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>water_counts <span class="ot">&lt;-</span> water <span class="sc">|&gt;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(country_name) <span class="sc">|&gt;</span>       <span class="co"># one row per country, n = number of water points</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(n)) <span class="sc">|&gt;</span>          <span class="co"># sort from most to fewest</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">8</span>)                      <span class="co"># keep the top 8</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Bar chart, with countries sorted so the biggest bar is on top</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(water_counts, <span class="fu">aes</span>(<span class="at">x =</span> n, <span class="at">y =</span> <span class="fu">reorder</span>(country_name, n))) <span class="sc">+</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">fill =</span> <span class="st">"steelblue"</span>) <span class="sc">+</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Number of water points"</span>,</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Country"</span>,</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Countries with the most recorded water points"</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="water_files/figure-html/unnamed-chunk-1-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="water_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" alt="Horizontal bar chart of the number of recorded water points for the eight countries with the most. Uganda has the longest bar, followed by Nigeria and Sierra Leone. Liberia, Ethiopia, Tanzania, Swaziland, and Zimbabwe have far fewer." width="672"></p>
+<figcaption>The eight countries with the most recorded water points in the WPDx data. Uganda has the most by far.</figcaption>
 </figure>
 </div>
 </div>
 </div>
+<p>This bar chart shows the eight countries with the most recorded water points in the dataset. Uganda has far more records than any other country, followed by Nigeria and Sierra Leone. These counts show where water points were recorded, not necessarily where water access is best, since some countries and organizations report much more data than others.</p>
 </section>
 <section id="source" class="level2">
 <h2 class="anchored" data-anchor-id="source">Source</h2>
-<p>TidyTuesday page: <a href="https://github.com/rfordatascience/tidytuesday/tree/main/data/2021/2021-05-04" class="uri">https://github.com/rfordatascience/tidytuesday/tree/main/data/2021/2021-05-04</a></p>
+<p>Data from: R for Data Science Online Learning Community. (2021, May 4). <em>Water access points</em> [Data set]. TidyTuesday, GitHub. <a href="https://github.com/rfordatascience/tidytuesday/tree/main/data/2021/2021-05-04" class="uri">https://github.com/rfordatascience/tidytuesday/tree/main/data/2021/2021-05-04</a></p>
 <p>Original data: Water Point Data Exchange. (2021). <em>Water Point Data Exchange (WPDx-Basic)</em> [Data set]. Global Water Challenge. <a href="https://data.waterpointdata.org/dataset/Water-Point-Data-Exchange-WPDx-Basic-/jfkt-jmqa" class="uri">https://data.waterpointdata.org/dataset/Water-Point-Data-Exchange-WPDx-Basic-/jfkt-jmqa</a></p>
 
 

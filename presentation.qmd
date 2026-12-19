@@ -13,19 +13,19 @@ format:
 
 Uganda has the most recorded water points in Africa.
 
-![](https://edieye-stack.github.io/edieye-stack.github.io-personal-website/water_files/figure-html/unnamed-chunk-1-1.png){fig-alt="Bar chart of the eight countries with the most recorded water points. Uganda has the most."}
+![](images/plot-water.png){fig-alt="Bar chart of the eight countries with the most recorded water points. Uganda has the most."}
 
 ## Food
 
 Beef has the biggest carbon footprint per person.
 
-![](https://edieye-stack.github.io/edieye-stack.github.io-personal-website/food_files/figure-html/unnamed-chunk-1-1.png){fig-alt="Bar chart of median CO2 emissions per person by food category. Beef is highest, followed by dairy."}
+![](images/plot-food.png){fig-alt="Bar chart of median CO2 emissions per person by food category. Beef is highest, followed by dairy."}
 
 ## Waiting for Netflix
 
 Action movies take about 4 years to reach Netflix. Classics take about 42.
 
-![](https://edieye-stack.github.io/edieye-stack.github.io-personal-website/netflix_files/figure-html/unnamed-chunk-2-1.png){fig-alt="Bar chart of median years from release to Netflix by movie genre. Action and adventure is longest at 4 years; stand-up comedy is shortest at 0."}
+![](images/plot-netflix.png){fig-alt="Bar chart of median years from release to Netflix by movie genre. Action and adventure is longest at 4 years; stand-up comedy is shortest at 0."}
 
 Record: *The Battle of Midway*, a 75-year wait.
 
@@ -33,7 +33,7 @@ Record: *The Battle of Midway*, a 75-year wait.
 
 The Ghost still has you waiting after a full hour more than half the time.
 
-![](https://edieye-stack.github.io/edieye-stack.github.io-personal-website/simulation_files/figure-html/unnamed-chunk-5-1.png){fig-alt="Bar chart of the probability you are still waiting for a reply after 10 minutes and 1 hour for three texters. The Ghost is about 90 percent at 10 minutes and about 55 percent at 1 hour."}
+![](images/plot-texting.png){fig-alt="Bar chart of the probability you are still waiting for a reply after 10 minutes and 1 hour for three texters. The Ghost is about 90 percent at 10 minutes and about 55 percent at 1 hour."}
 
 ## Left on read by an airline
 
@@ -44,7 +44,7 @@ The Ghost still has you waiting after a full hour more than half the time.
 
 Black drivers were searched 3 to 5 times as often as white drivers in all three cities.
 
-![](https://edieye-stack.github.io/edieye-stack.github.io-personal-website/project5_files/figure-html/unnamed-chunk-5-1.png){fig-alt="Bar chart of the percent of vehicle stops that led to a search, by driver race and city. Black drivers have the highest search rate in San Diego, San Francisco, and Oakland."}
+![](images/plot-traffic.png){fig-alt="Bar chart of the percent of vehicle stops that led to a search, by driver race and city. Black drivers have the highest search rate in San Diego, San Francisco, and Oakland."}
 
 ## Thank you
 
